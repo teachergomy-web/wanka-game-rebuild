@@ -45,13 +45,17 @@
     </div>
   </header>
 
-  <!-- 常駐分組計分板（點一下組別直接 +1 分） -->
-  <div id="scoreboard-bar" class="scoreboard-bar hidden">
+  <!-- 常駐懸浮分組計分板（位於頂部列正下方、懸浮不佔版面高度、單行不換行、可一鍵摺疊收起） -->
+  <div id="scoreboard-bar" class="scoreboard-bar hidden" aria-label="分組計分板">
     <div class="scoreboard-inner">
       <div id="team-scores-container" class="team-scores-container"></div>
-      <button class="score-reset-btn" type="button" onclick="playClick(); resetTeamScores()" title="全部歸零">歸零</button>
+      <div class="scoreboard-actions">
+        <button class="score-reset-btn" type="button" onclick="playClick(); resetTeamScores()" title="全部歸零">歸零</button>
+        <button id="btn-scoreboard-collapse" class="score-toggle-btn" type="button" onclick="playClick(); toggleScoreboardCollapse()" title="收起計分板" aria-expanded="true">▲ 收起</button>
+      </div>
     </div>
   </div>
+  <button id="btn-scoreboard-expand" class="scoreboard-expand-tab hidden" type="button" onclick="playClick(); toggleScoreboardCollapse()" title="展開計分板" aria-expanded="false">🏆 計分板 ▼</button>
 
   <main class="main-container">
     <!-- 主選單畫面：綜藝節目單關卡輪播主舞台 -->
@@ -129,10 +133,22 @@
     <!-- 天使版 第一關：冷知識大考驗（純四選一） -->
     <section id="screen-stage1" class="screen">
       <div class="stage-header">
-        <span id="s1-progress" class="pill">第 1 / 45 題</span>
+        <span id="s1-progress" class="pill">第 1 / 25 題</span>
       </div>
 
-      <div class="game-card">
+      <div class="game-card stage1-card">
+        <div id="s1-media-wrap" class="s1-media-frame">
+          <div id="s1-media-loader" class="s1-media-loader" aria-hidden="true"></div>
+          <img id="s1-image" class="s1-question-img fit-cover" src="" alt="冷知識題目配圖" referrerpolicy="no-referrer" decoding="async" />
+          <div id="s1-media-mystery" class="s1-media-mystery hidden" aria-label="神秘題目問號">
+            <span class="s1-mystery-mark" aria-hidden="true">?</span>
+          </div>
+          <div id="s1-media-fallback" class="s1-media-fallback hidden" aria-live="polite">
+            <span class="s1-fallback-icon" aria-hidden="true">🧠</span>
+            <strong class="s1-fallback-title">科普配圖暫時無法載入</strong>
+            <span class="s1-fallback-sub">請直接閱讀下方題目進行作答</span>
+          </div>
+        </div>
         <h2 id="s1-question" class="question-text">題目載入中...</h2>
         <div id="s1-options" class="options-grid"></div>
       </div>
@@ -144,6 +160,28 @@
         <span id="s2-round" class="pill">第 1 回合：可愛動物（4對）</span>
         <span id="s2-difficulty-pill" class="pill danger hidden">🔥 換位 3 次・偷看 2 次</span>
         <span id="s2-status" class="pill highlight">記憶預覽：5 秒</span>
+
+        <!-- 惡魔版第二關專屬：醒目倒數碼表（讀取目前回合預覽／偷看秒數） -->
+        <div id="d2-stopwatch" class="d2-stopwatch hidden" aria-live="polite">
+          <svg class="d2-stopwatch-icon" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+            <rect x="24" y="4" width="16" height="6" rx="3" fill="#fde047"/>
+            <rect x="29" y="10" width="6" height="6" fill="#facc15"/>
+            <path d="M46 15l5-5 4 4-5 5z" fill="#fb7185"/>
+            <circle cx="32" cy="37" r="22" fill="rgba(26, 6, 30, 0.92)" stroke="#fde047" stroke-width="4"/>
+            <circle cx="32" cy="37" r="17" fill="none" stroke="rgba(253, 224, 71, 0.35)" stroke-width="2" stroke-dasharray="3 4"/>
+            <line x1="32" y1="37" x2="32" y2="23" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="32" y1="37" x2="41" y2="41" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="32" cy="37" r="3" fill="#fde047"/>
+          </svg>
+          <div class="d2-stopwatch-meta">
+            <span id="d2-stopwatch-label" class="d2-stopwatch-label">記憶倒數</span>
+            <div class="d2-stopwatch-readout">
+              <span id="d2-stopwatch-num" class="d2-stopwatch-num">5</span>
+              <span id="d2-stopwatch-unit" class="d2-stopwatch-unit">秒</span>
+            </div>
+          </div>
+        </div>
+
         <div class="stage2-tools">
           <button id="btn-peek" class="tool-btn" type="button" onclick="triggerPeek()" disabled>👁️ 偷看 (<span id="peek-count">2</span>)</button>
           <button class="tool-btn" type="button" onclick="triggerShuffle()">🔀 洗牌重玩</button>
@@ -157,6 +195,16 @@
       </div>
 
       <div id="memory-board" class="memory-grid"></div>
+
+      <!-- 惡魔版第二關專屬：右下角統一操作按鈕列（偷看／洗牌重玩） -->
+      <div id="d2-action-dock" class="d2-action-dock hidden" aria-label="惡魔翻牌操作按鈕">
+        <button id="btn-d2-peek" class="d2-action-btn d2-peek-btn" type="button" onclick="triggerPeek()" disabled>
+          👁️ 偷看（<span id="d2-peek-count">2</span>）
+        </button>
+        <button id="btn-d2-shuffle" class="d2-action-btn d2-shuffle-btn" type="button" onclick="triggerShuffle()">
+          🔀 洗牌重玩
+        </button>
+      </div>
     </section>
 
     <!-- 天使版 第三關：瘋狂看圖猜謎 -->
@@ -174,9 +222,16 @@
         <button id="s3-tab-3" class="round-tab" type="button" onclick="playClick(); jumpStage3Section(35)">4. 食物特寫（36~45）</button>
       </div>
 
-      <div class="game-card">
+      <div class="game-card stage3-card">
         <div id="s3-img-container" class="img-showcase"></div>
-        <div id="s3-options" class="options-grid"></div>
+        <div class="s3-options-wrap">
+          <div id="s3-teacher-controls" class="s3-teacher-controls">
+            <button id="btn-s3-zoom8" class="s3-teacher-btn s3-btn-zoom hidden" type="button" onclick="stepStage3ZoomTo8()">🔍 放大至8倍</button>
+            <button id="btn-s3-reveal" class="s3-teacher-btn s3-btn-reveal hidden" type="button" onclick="revealStage3Answer()">📢 公布答案</button>
+            <button id="btn-s3-next" class="s3-teacher-btn s3-btn-next hidden" type="button" onclick="playClick(); nextStage3Question()">下一題 ➔</button>
+          </div>
+          <div id="s3-options" class="options-grid s3-options-grid" aria-label="猜題選項提示"></div>
+        </div>
       </div>
     </section>
 
@@ -184,27 +239,61 @@
     <section id="screen-stage4" class="screen">
       <div class="stage-header">
         <span id="s4-progress" class="pill">圖片 1 / 15｜本圖第 1 題</span>
-        <span id="s4-phase-badge" class="pill warning">👀 觀察倒數：10 秒</span>
-        <button id="btn-s4-pause" class="tool-btn" type="button" onclick="playClick(); toggleStage4Pause()">⏸️ 暫停觀察</button>
+        <span id="s4-phase-badge" class="pill warning">🎬 準備開始</span>
+        <button id="btn-s4-pause" class="tool-btn hidden" type="button" onclick="playClick(); toggleStage4Pause()">⏸️ 暫停觀察</button>
       </div>
-      <div class="game-card">
-        <p id="s4-instruction" class="instruction-text">👀 快記住畫面中的所有細節！10 秒後布幕就會拉下喔！</p>
-        <div class="curtain-stage">
-          <div id="s4-img-container" class="img-showcase"></div>
-          <div id="s4-curtain" class="stage-curtain">
-            <div class="curtain-text">🎭 布幕已拉下！請憑記憶作答</div>
+      <div class="game-card stage4-card">
+        <div id="s4-theater-stage" class="s4-theater-stage">
+          <!-- 觀察底層：全畫面圖片＋大型碼表倒數 -->
+          <div id="s4-observe-layer" class="s4-observe-layer">
+            <div id="s4-img-container" class="img-showcase s4-img-showcase"></div>
+            <div id="s4-stopwatch" class="s4-stopwatch hidden" aria-live="polite">
+              <svg class="s4-stopwatch-icon" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
+                <rect x="24" y="4" width="16" height="6" rx="3" fill="#fde047"/>
+                <rect x="29" y="10" width="6" height="6" fill="#facc15"/>
+                <path d="M46 15l5-5 4 4-5 5z" fill="#fb923c"/>
+                <circle cx="32" cy="37" r="22" fill="rgba(15, 23, 42, 0.9)" stroke="#fde047" stroke-width="4"/>
+                <circle cx="32" cy="37" r="17" fill="none" stroke="rgba(253, 224, 71, 0.35)" stroke-width="2" stroke-dasharray="3 4"/>
+                <line x1="32" y1="37" x2="32" y2="23" stroke="#f97316" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="32" y1="37" x2="41" y2="41" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="32" cy="37" r="3" fill="#fde047"/>
+              </svg>
+              <div class="s4-stopwatch-readout">
+                <span id="s4-stopwatch-num" class="s4-stopwatch-num">10</span>
+                <span class="s4-stopwatch-unit">秒</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 經典劇院紅色布幕（完整遮住圖片與過場畫面） -->
+          <div id="s4-curtain" class="stage-curtain s4-red-curtain closed">
+            <div class="s4-curtain-valance" aria-hidden="true"></div>
+            <div id="s4-intro-overlay" class="s4-intro-overlay hidden" aria-live="polite">
+              <div class="s4-intro-title">請記住圖片中細節</div>
+              <div id="s4-intro-num" class="s4-intro-num">3</div>
+            </div>
+            <div id="s4-curtain-wait" class="curtain-text s4-curtain-wait hidden">🎭 紅色布幕已拉下</div>
+          </div>
+
+          <!-- 答題畫面：布幕完全拉下後顯示於畫面中央，選項僅供觀看不可點擊 -->
+          <div id="s4-qa-area" class="s4-qa-area hidden">
+            <div class="s4-qa-card">
+              <h2 id="s4-question" class="question-text s4-question-text"></h2>
+              <div id="s4-options" class="options-grid s4-options-grid" aria-label="觀察記憶題目選項"></div>
+              <div id="s4-answer-reveal" class="s4-answer-reveal hidden" aria-live="polite">
+                <div class="s4-reveal-head">
+                  <span class="s4-reveal-tag">🎯 正確答案</span>
+                  <span id="s4-reveal-answer" class="s4-reveal-answer"></span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div id="s4-qa-area" class="hidden">
-          <h2 id="s4-question" class="question-text"></h2>
-          <div id="s4-options" class="options-grid"></div>
-        </div>
-
-        <div id="s4-feedback" class="feedback-box hidden">
-          <div id="s4-result-line" class="result-line"></div>
-          <div id="s4-note-box" class="note-box"></div>
-          <button class="primary-btn next-btn" type="button" onclick="playClick(); nextStage4Question()">下一題 ➔</button>
+        <!-- 老師控場按鈕列（位於布幕之外，永不被布幕遮擋） -->
+        <div id="s4-teacher-bar" class="s4-teacher-bar hidden">
+          <button id="btn-s4-reveal" class="s4-teacher-btn s4-btn-reveal hidden" type="button" onclick="revealStage4Answer()">📢 公布答案</button>
+          <button id="btn-s4-next" class="s4-teacher-btn s4-btn-next hidden" type="button" onclick="playClick(); nextStage4Question()">下一題 ➔</button>
         </div>
       </div>
     </section>
@@ -223,6 +312,17 @@
         <!-- 依答案字數動態產生空格 -->
         <div id="db-slots" class="blank-slots" aria-label="答案字數空格"></div>
 
+        <!-- 惡魔版第一關專屬：公布答案後直接於方格下方顯示成語解釋與下一題按鈕 -->
+        <div id="db-idiom-reveal" class="db-idiom-reveal hidden" aria-live="polite">
+          <div class="db-idiom-explain-card">
+            <div class="db-idiom-explain-title">成語解釋</div>
+            <p id="db-idiom-explain-text" class="db-idiom-explain-text"></p>
+          </div>
+          <div class="db-idiom-next-wrap">
+            <button id="db-idiom-next-btn" class="primary-btn next-btn db-idiom-next-btn" type="button" onclick="playClick(); nextDevilBlankQuestion()">下一題 ➔</button>
+          </div>
+        </div>
+
         <!-- 老師端提示與公布答案按鈕 -->
         <div class="teacher-controls">
           <button id="db-hint-btn" class="hint-btn" type="button" onclick="revealDevilBlankHint()">💡 提示一個字</button>
@@ -239,43 +339,61 @@
 
     <!-- 惡魔版 第四關：冷知識終極大挑戰 -->
     <section id="screen-devil-stage4" class="screen">
-      <div class="stage-header">
-        <span id="d4-progress" class="pill danger">😈 冷知識終極大挑戰・第 1 / 20 題</span>
-        <span class="pill highlight">✍️ 小白板手寫作答（無選項）</span>
+      <div class="stage-header d4-stage-header">
+        <div class="d4-header-left">
+          <span class="pill danger">😈 冷知識終極大挑戰</span>
+          <span id="d4-progress" class="pill d4-progress-pill">第 01 / 20 題</span>
+        </div>
+        <span class="pill highlight">✍️ 白板／紙筆手寫作答</span>
       </div>
 
-      <div class="game-card">
-        <h2 id="d4-question" class="question-text">題目載入中...</h2>
-
-        <!-- 預設顯示：提示 1 -->
-        <div class="clue-card clue-1">
-          <div class="clue-label">🔎 提示 1（盲猜）</div>
-          <div id="d4-hint1-text" class="clue-text"></div>
+      <div class="game-card d4-stage-card">
+        <!-- 階段 1：視覺主角題目區 -->
+        <div id="d4-question-wrap" class="d4-question-hero">
+          <h2 id="d4-question" class="d4-question-text">題目載入中...</h2>
         </div>
 
-        <!-- 點擊後顯示：提示 2 -->
-        <div id="d4-hint2-box" class="clue-card clue-2 hidden">
-          <div class="clue-label">💡 提示 2（提示）</div>
-          <div id="d4-hint2-text" class="clue-text"></div>
-        </div>
-
-        <!-- 老師端控制按鈕 -->
-        <div class="teacher-controls">
-          <button id="d4-hint2-btn" class="hint-btn" type="button" onclick="revealDevilStage4Hint2()">💡 顯示提示 2</button>
-          <button id="d4-reveal-btn" class="primary-btn reveal-btn" type="button" onclick="revealDevilStage4Answer()">📢 公布答案</button>
-        </div>
-
-        <!-- 公布答案 + 原理小教室 -->
-        <div id="d4-feedback" class="feedback-box hidden">
-          <div id="d4-result-line" class="result-line"></div>
-          <div class="principle-classroom">
-            <div class="principle-title">💡 原理小教室</div>
-            <div id="d4-principle-text" class="principle-text"></div>
+        <!-- 階段 2：提示區（線索 1 預設顯示，按下「顯示提示」展開線索 2；公布答案後整區隱藏） -->
+        <div id="d4-hint-panel" class="d4-hint-panel" aria-live="polite">
+          <div class="d4-hint-card">
+            <div class="d4-hint-header">💡 本題提示</div>
+            <div class="d4-hint-items">
+              <div class="d4-hint-row">
+                <span class="d4-hint-tag">線索 1</span>
+                <p id="d4-hint1-text" class="d4-hint-text"></p>
+              </div>
+              <div id="d4-hint2-row" class="d4-hint-row hidden">
+                <span class="d4-hint-tag d4-hint-tag-2">線索 2</span>
+                <p id="d4-hint2-text" class="d4-hint-text"></p>
+              </div>
+            </div>
           </div>
-          <button class="primary-btn next-btn" type="button" onclick="playClick(); nextDevilStage4Question()">下一題 ➔</button>
         </div>
 
-        <p class="teacher-tip">💡 判分小提醒：低中年級若寫字較慢，可開放寫注音或畫圖示意，意思正確皆可鼓勵加分！</p>
+        <!-- 階段 1／2 操作按鈕：顯示提示 ＋ 公布答案 -->
+        <div id="d4-pre-actions" class="teacher-controls d4-action-bar">
+          <button id="d4-hint-btn" class="hint-btn d4-btn" type="button" onclick="revealDevilStage4Hint()">💡 顯示提示</button>
+          <button id="d4-reveal-btn" class="primary-btn reveal-btn d4-btn" type="button" onclick="revealDevilStage4Answer()">📢 公布答案</button>
+        </div>
+
+        <!-- 階段 3：原畫面答案與解析區（公布答案後依序顯示，不跳 Modal） -->
+        <div id="d4-answer-zone" class="d4-answer-zone hidden" aria-live="polite">
+          <div id="d4-answer-card" class="d4-answer-card">
+            <div class="d4-answer-badge">🎯 正確答案</div>
+            <div id="d4-result-line" class="d4-answer-value"></div>
+          </div>
+
+          <div id="d4-explain-card" class="d4-explain-card hidden">
+            <div class="d4-explain-title">💡 完整解析</div>
+            <p id="d4-principle-text" class="d4-explain-text"></p>
+          </div>
+
+          <div id="d4-next-wrap" class="d4-next-wrap hidden">
+            <button id="d4-next-btn" class="primary-btn next-btn d4-btn d4-next-btn" type="button" onclick="playClick(); nextDevilStage4Question()">下一題 ➔</button>
+          </div>
+        </div>
+
+        <p class="teacher-tip d4-teacher-tip">💡 判分小提醒：低中年級若寫字較慢，可開放寫注音或畫圖示意，意思正確皆可鼓勵加分！</p>
       </div>
     </section>
   </main>
@@ -365,7 +483,21 @@
       <h2 id="answer-modal-title" class="answer-modal-title"></h2>
       <div id="answer-modal-body" class="answer-modal-body"></div>
       <div class="modal-actions">
+        <button id="answer-modal-close-btn" class="secondary-btn hidden" type="button" onclick="playClick(); closeAnswerModal()">查看圖片</button>
         <button id="answer-modal-next-btn" class="primary-btn" type="button" onclick="playClick(); handleAnswerModalNext()">下一題 ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分數歸零確認彈窗（取代瀏覽器原生 confirm，避免嵌入環境阻擋） -->
+  <div id="modal-reset-scores" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reset-scores-title" onclick="if (event.target === this) { playClick(); closeResetScoresModal(); }">
+    <div class="modal-card">
+      <div class="modal-icon">🔄</div>
+      <h2 id="reset-scores-title">分數歸零確認</h2>
+      <p>確定要將所有組別的分數全部歸零嗎？</p>
+      <div class="modal-actions">
+        <button class="secondary-btn" type="button" onclick="playClick(); closeResetScoresModal()">取消</button>
+        <button class="primary-btn" type="button" onclick="playClick(); confirmResetTeamScores()">確定歸零</button>
       </div>
     </div>
   </div>

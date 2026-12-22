@@ -43,3 +43,9 @@ V2.0.3｜Netlify 正式部署相容性檢查與圖片清冊整理
 - 新增根目錄 netlify.toml（設定 publish = "."、command = ""），確保 Netlify 以純靜態網站直接發佈且不影響 AI Studio 預覽。
 - 新增根目錄 IMAGES_INVENTORY.txt，完整盤點專案內 116 張 images/ 圖檔、8 張 public/assets/aistudio/ 附件副本、67 個工作區亂碼中文字檔名對照表，以及 15 張缺漏題庫圖片清單（聰明.jpg、觀察2~15.jpg），供正式部署前核對。
 
+V2.0.4｜第一關「冷知識大考驗」全 45 題科普配圖與投影字體優化
+- 維持零新增本機圖片檔原則，於 game.js 的 triviaQuestions 全部 45 題新增 imageUrl（Wikimedia Commons 真實照片／科普插圖 HTTPS 網址）與 imageFit（cover / contain）欄位。
+- 於 index.html 與 style.css 在題目文字上方新增固定 16:9 比例配圖容器、載入動態光澤效果、Wikimedia 雙節點自動備援與載入失敗替代畫面，確保不影響答題流程。
+- 同步放大第一關題目與四選一選項字體，並調整低高度橫向平板與 16:9 投影畫面排版比例；原有題目、選項、正解、解析與計分邏輯完全保留。
+
+
