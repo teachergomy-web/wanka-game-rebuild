@@ -1,0 +1,12 @@
+{
+  "name": "playka-mission",
+  "version": "1.1.9",
+  "private": true,
+  "description": "綜藝競賽：玩咖出任務",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check game.js",
+    "lint": "node --check server.js && node --check game.js"
+  }
+}

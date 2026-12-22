@@ -1,0 +1,4 @@
+# Netlify 靜態網站部署設定（不影響 AI Studio 預覽環境之 package.json / server.js）
+[build]
+  command = ""
+  publish = "."
