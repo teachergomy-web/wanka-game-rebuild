@@ -3,20 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>綜藝競賽:玩咖出任務</title>
+  <title>綜藝競賽：玩咖出任務</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- 頂部導覽列 -->
+  <!-- 雙模式實景綜藝舞台背景（純視覺圖層，切換模式時平滑過渡） -->
+  <div class="arena-backdrop arena-backdrop-angel" aria-hidden="true"></div>
+  <div class="arena-backdrop arena-backdrop-devil" aria-hidden="true"></div>
+  <div class="arena-scrim" aria-hidden="true"></div>
+
+  <!-- 頂部廣播級導覽控制列 -->
   <header class="top-bar">
     <div class="brand-wrap">
-      <div class="brand-title">✨ 綜藝競賽:玩咖出任務</div>
-      <span id="top-mode-badge" class="top-mode-badge hidden">😈 惡魔版</span>
+      <div class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+          <path d="M18 3L22.6 12.4L33 13.9L25.5 21.2L27.3 31.5L18 26.6L8.7 31.5L10.5 21.2L3 13.9L13.4 12.4L18 3Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="currentColor" fill-opacity="0.22"/>
+          <circle cx="18" cy="18" r="3.4" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="brand-title">玩咖出任務</div>
+      <span id="top-mode-badge" class="top-mode-badge hidden">惡魔模式</span>
     </div>
+
     <div class="top-controls">
-      <button class="nav-btn" onclick="playClick(); openTeamModal()">👥 分組設定</button>
-      <button id="btn-bgm" class="nav-btn" onclick="toggleBGM()">🎵 音樂：開</button>
-      <button id="btn-home" class="nav-btn hidden" onclick="playClick(); goHome()">🏠 回主選單</button>
+      <button class="nav-btn" type="button" onclick="playClick(); openTeamModal()">
+        <svg class="nav-svg" viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="M7.5 9.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm5.5 1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM2.5 16.5c0-2.5 2.2-4.2 5-4.2s5 1.7 5 4.2M13.5 12.8c1.9.3 3.5 1.5 3.5 3.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span>分組設定</span>
+      </button>
+      <button id="btn-bgm" class="nav-btn" type="button" onclick="toggleBGM()">🎵 音樂：開</button>
+      <button id="btn-home" class="nav-btn nav-btn-home hidden" type="button" onclick="playClick(); goHome()">
+        <svg class="nav-svg" viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="M3 9.5L10 3.5L17 9.5M5.5 8.5V16.5H14.5V8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>回主選單</span>
+      </button>
     </div>
   </header>
 
@@ -24,88 +49,84 @@
   <div id="scoreboard-bar" class="scoreboard-bar hidden">
     <div class="scoreboard-inner">
       <div id="team-scores-container" class="team-scores-container"></div>
-      <button class="score-reset-btn" onclick="playClick(); resetTeamScores()" title="全部歸零">🔄 歸零</button>
+      <button class="score-reset-btn" type="button" onclick="playClick(); resetTeamScores()" title="全部歸零">歸零</button>
     </div>
   </div>
 
   <main class="main-container">
-    <!-- 主選單畫面 -->
+    <!-- 主選單畫面：綜藝節目單關卡輪播主舞台 -->
     <section id="screen-menu" class="screen active">
-      <div class="menu-header">
-        <h1 id="menu-title">選擇挑戰關卡</h1>
-        <p id="menu-subtitle">四大主題關卡，考驗你的知識、記憶力與觀察力！</p>
-
-        <!-- 主畫面模式切換開關 -->
+      <!-- 區域 1（頂部）：天使版／惡魔版模式切換 -->
+      <div class="carousel-top-zone">
         <div class="mode-switcher" role="tablist" aria-label="遊戲模式切換">
-          <button id="mode-btn-normal" class="mode-btn active" role="tab" aria-selected="true" onclick="setGameMode('normal')">✨ 一般版</button>
-          <button id="mode-btn-devil" class="mode-btn devil" role="tab" aria-selected="false" onclick="setGameMode('devil')">😈 惡魔版</button>
+          <button id="mode-btn-normal" class="mode-btn active" type="button" role="tab" aria-selected="true" onclick="setGameMode('normal')">
+            <span class="mode-crest mode-crest-angel" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="30" height="30" fill="none">
+                <ellipse cx="20" cy="10.5" rx="11" ry="3.6" stroke="currentColor" stroke-width="2.4"/>
+                <path d="M8 21.5C11.5 19.2 15.5 20 18.5 23.2L20 24.8L21.5 23.2C24.5 20 28.5 19.2 32 21.5C29.8 27.6 25.2 31.5 20 33C14.8 31.5 10.2 27.6 8 21.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="currentColor" fill-opacity="0.18"/>
+              </svg>
+            </span>
+            <span class="mode-card-title">天使版</span>
+            <span class="mode-active-indicator" aria-hidden="true"></span>
+          </button>
+
+          <button id="mode-btn-devil" class="mode-btn devil" type="button" role="tab" aria-selected="false" onclick="setGameMode('devil')">
+            <span class="mode-crest mode-crest-devil" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="30" height="30" fill="none">
+                <path d="M11 16C9.5 11.2 11.2 7.2 14.5 6C13.8 9.8 15.5 12.6 18 14M29 16C30.5 11.2 28.8 7.2 25.5 6C26.2 9.8 24.5 12.6 22 14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M10.5 18.5C10.5 25.5 14.6 31.2 20 33.5C25.4 31.2 29.5 25.5 29.5 18.5C26.2 16 23.2 15 20 15C16.8 15 13.8 16 10.5 18.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="currentColor" fill-opacity="0.2"/>
+                <path d="M15.2 22.5L18.2 24M24.8 22.5L21.8 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="mode-card-title">惡魔版</span>
+            <span class="mode-active-indicator" aria-hidden="true"></span>
+          </button>
         </div>
       </div>
 
-      <!-- 一般版四關卡片 -->
-      <div id="menu-grid-normal" class="menu-grid">
-        <div class="menu-card" onclick="startStage(1)">
-          <div class="menu-icon">🧠</div>
-          <h2>第一關：冷知識大考驗</h2>
-          <p>45 題趣味動物與自然科學冷知識四選一，答完附科學原理講解！</p>
-          <span class="badge">45 題四選一</span>
+      <!-- 區域 2（中央）：單一關卡透明 PNG 標題 Logo 展示與左右切換箭頭 -->
+      <div class="carousel-center-zone" aria-live="polite">
+        <button id="carousel-prev-btn" class="carousel-arrow-btn carousel-arrow-prev is-hidden" type="button" onclick="stepStageCarousel(-1)" aria-label="上一關" aria-hidden="true" tabindex="-1" disabled>
+          <svg viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true">
+            <path d="M20 6L10 16L20 26" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div id="carousel-logo-stage" class="carousel-logo-stage">
+          <!-- 由 game.js 動態渲染目前單一關卡之獨立透明 PNG 標題圖 -->
         </div>
 
-        <div class="menu-card" onclick="startStage(2)">
-          <div class="menu-icon">🃏</div>
-          <h2>第二關：極限記憶翻牌</h2>
-          <p>先記住可愛動物與水果的位置，蓋牌後喊出號碼翻牌配對！</p>
-          <span class="badge">3 回合挑戰</span>
-        </div>
-
-        <div class="menu-card" onclick="startStage(3)">
-          <div class="menu-icon">🖼️</div>
-          <h2>第三關：瘋狂看圖猜謎</h2>
-          <p>包含諧音梗圖畫，以及 5.0x 微距特寫猜謎挑戰！</p>
-          <span class="badge">45 題看圖猜</span>
-        </div>
-
-        <div class="menu-card" onclick="startStage(4)">
-          <div class="menu-icon">🎭</div>
-          <h2>第四關：觀察記憶王</h2>
-          <p>10 秒限時觀察插畫細節，布幕拉下後憑記憶回答問題！</p>
-          <span class="badge">32 題觀察力</span>
-        </div>
+        <button id="carousel-next-btn" class="carousel-arrow-btn carousel-arrow-next" type="button" onclick="stepStageCarousel(1)" aria-label="下一關">
+          <svg viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true">
+            <path d="M12 6L22 16L12 26" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
       </div>
 
-      <!-- 惡魔版四關卡片 -->
-      <div id="menu-grid-devil" class="menu-grid hidden">
-        <div class="menu-card" onclick="startStage(1)">
-          <div class="menu-icon">🀄</div>
-          <h2>第一關：成語大挑戰</h2>
-          <p>純看 Emoji 組合聯想四字成語，小白板手寫作答，支援隨機提示單字！</p>
-          <span class="badge">30 題手寫</span>
+      <!-- 區域 3（下方）：開始挑戰大按鈕與目前關卡進度 -->
+      <div class="carousel-bottom-zone">
+        <div class="carousel-action-row">
+          <button id="carousel-start-btn" class="carousel-start-btn" type="button" onclick="launchSelectedCarouselStage()">
+            <span>開始挑戰</span>
+            <svg class="btn-arrow" viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
+              <path d="M4.5 10h11M11 5l5 5-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
         </div>
 
-        <div class="menu-card" onclick="startStage(2)">
-          <div class="menu-icon">🔥</div>
-          <h2>第二關：超硬核極限記憶翻牌</h2>
-          <p>蓋牌後開始前會隨機換位洗牌！回合數越高，換位越多次、速度越快！</p>
-          <span class="badge">3 回合洗牌</span>
-        </div>
-
-        <div class="menu-card" onclick="startStage(3)">
-          <div class="menu-icon">🎭</div>
-          <h2>第三關：詞諧音大挑戰</h2>
-          <p>純看圖猜二字日常詞語，小白板手寫作答，支援隨機提示單字！</p>
-          <span class="badge">15 題手寫</span>
-        </div>
-
-        <div class="menu-card" onclick="startStage(4)">
-          <div class="menu-icon">⚡</div>
-          <h2>第四關：冷知識終極大挑戰</h2>
-          <p>無選項手寫問答！先給題目與提示 1，可再按提示 2，公布答案亮出原理小教室！</p>
-          <span class="badge">20 題進階</span>
+        <div class="carousel-progress-bar">
+          <span id="carousel-progress-text" class="carousel-progress-text">01 / 04</span>
+          <div id="carousel-dots" class="carousel-dots" role="tablist" aria-label="關卡進度指示">
+            <button type="button" class="carousel-dot active" data-stage-idx="0" onclick="selectStageCarousel(0)" aria-label="切換至第 1 關" aria-selected="true"></button>
+            <button type="button" class="carousel-dot" data-stage-idx="1" onclick="selectStageCarousel(1)" aria-label="切換至第 2 關" aria-selected="false"></button>
+            <button type="button" class="carousel-dot" data-stage-idx="2" onclick="selectStageCarousel(2)" aria-label="切換至第 3 關" aria-selected="false"></button>
+            <button type="button" class="carousel-dot" data-stage-idx="3" onclick="selectStageCarousel(3)" aria-label="切換至第 4 關" aria-selected="false"></button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 一般版 第一關：冷知識大考驗（純四選一） -->
+    <!-- 天使版 第一關：冷知識大考驗（純四選一） -->
     <section id="screen-stage1" class="screen">
       <div class="stage-header">
         <span id="s1-progress" class="pill">第 1 / 45 題</span>
@@ -117,28 +138,28 @@
       </div>
     </section>
 
-    <!-- 第二關（一般版／惡魔版共用）：記憶翻牌（共 3 回合） -->
+    <!-- 第二關（天使版／惡魔版共用）：記憶翻牌（共 3 回合） -->
     <section id="screen-stage2" class="screen">
       <div class="stage-header">
         <span id="s2-round" class="pill">第 1 回合：可愛動物（4對）</span>
         <span id="s2-difficulty-pill" class="pill danger hidden">🔥 換位 3 次・偷看 2 次</span>
         <span id="s2-status" class="pill highlight">記憶預覽：5 秒</span>
         <div class="stage2-tools">
-          <button id="btn-peek" class="tool-btn" onclick="triggerPeek()" disabled>👁️ 偷看 (<span id="peek-count">2</span>)</button>
-          <button class="tool-btn" onclick="triggerShuffle()">🔀 洗牌重玩</button>
+          <button id="btn-peek" class="tool-btn" type="button" onclick="triggerPeek()" disabled>👁️ 偷看 (<span id="peek-count">2</span>)</button>
+          <button class="tool-btn" type="button" onclick="triggerShuffle()">🔀 洗牌重玩</button>
         </div>
       </div>
 
       <div class="round-tabs">
-        <button id="round-tab-0" class="round-tab active" onclick="playClick(); selectMemoryRound(0)">1. 可愛動物（4對）</button>
-        <button id="round-tab-1" class="round-tab" onclick="playClick(); selectMemoryRound(1)">2. 繽紛水果（4對）</button>
-        <button id="round-tab-2" class="round-tab" onclick="playClick(); selectMemoryRound(2)">3. 綜合挑戰（6對）</button>
+        <button id="round-tab-0" class="round-tab active" type="button" onclick="playClick(); selectMemoryRound(0)">1. 可愛動物（4對）</button>
+        <button id="round-tab-1" class="round-tab" type="button" onclick="playClick(); selectMemoryRound(1)">2. 繽紛水果（4對）</button>
+        <button id="round-tab-2" class="round-tab" type="button" onclick="playClick(); selectMemoryRound(2)">3. 綜合挑戰（6對）</button>
       </div>
 
       <div id="memory-board" class="memory-grid"></div>
     </section>
 
-    <!-- 一般版 第三關：瘋狂看圖猜謎 -->
+    <!-- 天使版 第三關：瘋狂看圖猜謎 -->
     <section id="screen-stage3" class="screen">
       <div class="stage-header">
         <span id="s3-progress" class="pill">第 1 / 45 題</span>
@@ -147,10 +168,10 @@
 
       <!-- 第三關四大主題快速切換列 -->
       <div class="round-tabs">
-        <button id="s3-tab-0" class="round-tab active" onclick="playClick(); jumpStage3Section(0)">1. 日常語詞諧音（1~15）</button>
-        <button id="s3-tab-1" class="round-tab" onclick="playClick(); jumpStage3Section(15)">2. 成語諧音（16~25）</button>
-        <button id="s3-tab-2" class="round-tab" onclick="playClick(); jumpStage3Section(25)">3. 動物特寫（26~35）</button>
-        <button id="s3-tab-3" class="round-tab" onclick="playClick(); jumpStage3Section(35)">4. 食物特寫（36~45）</button>
+        <button id="s3-tab-0" class="round-tab active" type="button" onclick="playClick(); jumpStage3Section(0)">1. 日常語詞諧音（1~15）</button>
+        <button id="s3-tab-1" class="round-tab" type="button" onclick="playClick(); jumpStage3Section(15)">2. 成語諧音（16~25）</button>
+        <button id="s3-tab-2" class="round-tab" type="button" onclick="playClick(); jumpStage3Section(25)">3. 動物特寫（26~35）</button>
+        <button id="s3-tab-3" class="round-tab" type="button" onclick="playClick(); jumpStage3Section(35)">4. 食物特寫（36~45）</button>
       </div>
 
       <div class="game-card">
@@ -159,12 +180,12 @@
       </div>
     </section>
 
-    <!-- 一般版 第四關：觀察記憶王 -->
+    <!-- 天使版 第四關：觀察記憶王 -->
     <section id="screen-stage4" class="screen">
       <div class="stage-header">
         <span id="s4-progress" class="pill">圖片 1 / 15｜本圖第 1 題</span>
         <span id="s4-phase-badge" class="pill warning">👀 觀察倒數：10 秒</span>
-        <button id="btn-s4-pause" class="tool-btn" onclick="playClick(); toggleStage4Pause()">⏸️ 暫停觀察</button>
+        <button id="btn-s4-pause" class="tool-btn" type="button" onclick="playClick(); toggleStage4Pause()">⏸️ 暫停觀察</button>
       </div>
       <div class="game-card">
         <p id="s4-instruction" class="instruction-text">👀 快記住畫面中的所有細節！10 秒後布幕就會拉下喔！</p>
@@ -183,7 +204,7 @@
         <div id="s4-feedback" class="feedback-box hidden">
           <div id="s4-result-line" class="result-line"></div>
           <div id="s4-note-box" class="note-box"></div>
-          <button class="primary-btn next-btn" onclick="playClick(); nextStage4Question()">下一題 ➔</button>
+          <button class="primary-btn next-btn" type="button" onclick="playClick(); nextStage4Question()">下一題 ➔</button>
         </div>
       </div>
     </section>
@@ -204,14 +225,14 @@
 
         <!-- 老師端提示與公布答案按鈕 -->
         <div class="teacher-controls">
-          <button id="db-hint-btn" class="hint-btn" onclick="revealDevilBlankHint()">💡 提示一個字</button>
-          <button id="db-reveal-btn" class="primary-btn reveal-btn" onclick="revealDevilBlankAnswer()">📢 公布答案</button>
+          <button id="db-hint-btn" class="hint-btn" type="button" onclick="revealDevilBlankHint()">💡 提示一個字</button>
+          <button id="db-reveal-btn" class="primary-btn reveal-btn" type="button" onclick="revealDevilBlankAnswer()">📢 公布答案</button>
         </div>
 
         <div id="db-feedback" class="feedback-box hidden">
           <div id="db-result-line" class="result-line"></div>
           <div id="db-note-box" class="note-box"></div>
-          <button class="primary-btn next-btn" onclick="playClick(); nextDevilBlankQuestion()">下一題 ➔</button>
+          <button class="primary-btn next-btn" type="button" onclick="playClick(); nextDevilBlankQuestion()">下一題 ➔</button>
         </div>
       </div>
     </section>
@@ -240,8 +261,8 @@
 
         <!-- 老師端控制按鈕 -->
         <div class="teacher-controls">
-          <button id="d4-hint2-btn" class="hint-btn" onclick="revealDevilStage4Hint2()">💡 顯示提示 2</button>
-          <button id="d4-reveal-btn" class="primary-btn reveal-btn" onclick="revealDevilStage4Answer()">📢 公布答案</button>
+          <button id="d4-hint2-btn" class="hint-btn" type="button" onclick="revealDevilStage4Hint2()">💡 顯示提示 2</button>
+          <button id="d4-reveal-btn" class="primary-btn reveal-btn" type="button" onclick="revealDevilStage4Answer()">📢 公布答案</button>
         </div>
 
         <!-- 公布答案 + 原理小教室 -->
@@ -251,7 +272,7 @@
             <div class="principle-title">💡 原理小教室</div>
             <div id="d4-principle-text" class="principle-text"></div>
           </div>
-          <button class="primary-btn next-btn" onclick="playClick(); nextDevilStage4Question()">下一題 ➔</button>
+          <button class="primary-btn next-btn" type="button" onclick="playClick(); nextDevilStage4Question()">下一題 ➔</button>
         </div>
 
         <p class="teacher-tip">💡 判分小提醒：低中年級若寫字較慢，可開放寫注音或畫圖示意，意思正確皆可鼓勵加分！</p>
@@ -259,72 +280,85 @@
     </section>
   </main>
 
-  <!-- 開場歡迎與分組設定彈窗 -->
+  <!-- 開場歡迎與分組設定控制台彈窗 -->
   <div id="modal-welcome" class="modal-backdrop">
-    <div class="modal-card modal-wide">
-      <div class="modal-icon">🎉</div>
-      <h2>歡迎來到綜藝競賽:玩咖出任務！</h2>
-      <p>先勾選這次要分成幾組比賽（遊戲中只要點一下該組就會自動 +1 分）：</p>
+    <div class="modal-card modal-wide welcome-modal-card">
+      <div class="modal-crest" aria-hidden="true">
+        <svg viewBox="0 0 44 44" width="38" height="38" fill="none">
+          <path d="M22 4L27.5 15.2L39.8 17L30.9 25.7L33 38L22 32.2L11 38L13.1 25.7L4.2 17L16.5 15.2L22 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="currentColor" fill-opacity="0.22"/>
+        </svg>
+      </div>
+      <h2>綜藝競賽：玩咖出任務</h2>
+      <p>選擇本場比賽的分組數，遊戲中點擊計分板組別即可快速加分</p>
 
       <div class="team-selector-grid">
         <label class="team-radio-card">
           <input type="radio" name="team-count" value="0" onchange="playClick()" />
-          <span>不計分（單人玩）</span>
+          <span class="team-radio-num">單人</span>
+          <span class="team-radio-sub">不計分模式</span>
         </label>
         <label class="team-radio-card">
           <input type="radio" name="team-count" value="2" onchange="playClick()" />
-          <span>2 組對抗</span>
+          <span class="team-radio-num">2 組</span>
+          <span class="team-radio-sub">雙隊對決</span>
         </label>
         <label class="team-radio-card">
           <input type="radio" name="team-count" value="3" checked onchange="playClick()" />
-          <span>3 組競賽</span>
+          <span class="team-radio-num">3 組</span>
+          <span class="team-radio-sub">三隊競賽</span>
         </label>
         <label class="team-radio-card">
           <input type="radio" name="team-count" value="4" onchange="playClick()" />
-          <span>4 組競賽</span>
+          <span class="team-radio-num">4 組</span>
+          <span class="team-radio-sub">四隊競賽</span>
         </label>
         <label class="team-radio-card">
           <input type="radio" name="team-count" value="5" onchange="playClick()" />
-          <span>5 組競賽</span>
+          <span class="team-radio-num">5 組</span>
+          <span class="team-radio-sub">五隊競賽</span>
         </label>
         <label class="team-radio-card">
           <input type="radio" name="team-count" value="6" onchange="playClick()" />
-          <span>6 組競賽</span>
+          <span class="team-radio-num">6 組</span>
+          <span class="team-radio-sub">六隊大戰</span>
         </label>
       </div>
 
-      <button id="welcome-start-btn" class="primary-btn btn-large" type="button" onclick="enterGame(event)">🚀 確認並開始挑戰</button>
+      <button id="welcome-start-btn" class="primary-btn btn-large" type="button" onclick="enterGame(event)">進入主舞台</button>
     </div>
   </div>
 
   <!-- 關卡規則說明彈窗 -->
   <div id="modal-rules" class="modal-backdrop hidden">
-    <div class="modal-card modal-wide">
+    <div class="modal-card modal-wide rules-modal-card">
       <div id="rules-icon" class="modal-icon">🧠</div>
       <h2 id="rules-title">關卡規則說明</h2>
       <ul id="rules-list" class="rules-list"></ul>
       <div class="modal-actions">
-        <button class="secondary-btn" onclick="cancelStageStart()">返回選單</button>
-        <button class="primary-btn" onclick="confirmStageStart()">開始本關 ▶</button>
+        <button class="secondary-btn" type="button" onclick="cancelStageStart()">返回選單</button>
+        <button class="primary-btn" type="button" onclick="confirmStageStart()">開始本關 ▶</button>
       </div>
     </div>
   </div>
 
   <!-- 過關結算彈窗 -->
   <div id="modal-result" class="modal-backdrop hidden">
-    <div class="modal-card modal-wide">
-      <div class="modal-icon">🏆</div>
+    <div class="modal-card modal-wide result-stage-card">
+      <div class="victory-spotlight" aria-hidden="true"></div>
+      <div class="result-crown-badge">榮耀結算舞台</div>
+      <div class="modal-icon result-trophy-icon">🏆</div>
       <h2 id="result-title">恭喜過關！</h2>
       <p id="result-desc">表現太棒了！</p>
+      <div id="result-podium" class="result-podium hidden"></div>
       <div class="modal-actions">
-        <button id="btn-modal-replay" class="secondary-btn hidden" onclick="playClick(); replayCurrentRound()">🔄 再玩一次</button>
-        <button id="btn-modal-next-round" class="primary-btn hidden" onclick="playClick(); goNextMemoryRound()">下一回合 ➔</button>
-        <button class="primary-btn" onclick="playClick(); closeResultAndHome()">🏠 回主選單</button>
+        <button id="btn-modal-replay" class="secondary-btn hidden" type="button" onclick="playClick(); replayCurrentRound()">再玩一次</button>
+        <button id="btn-modal-next-round" class="primary-btn hidden" type="button" onclick="playClick(); goNextMemoryRound()">下一回合 ➔</button>
+        <button class="primary-btn" type="button" onclick="playClick(); closeResultAndHome()">回主選單</button>
       </div>
     </div>
   </div>
 
-  <!-- 答案解釋說明彈窗（一般版第一關、第三關共用） -->
+  <!-- 答案解釋說明彈窗（天使版第一關、第三關、第四關與惡魔版共用） -->
   <div id="modal-answer-explain" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="answer-modal-title">
     <div class="modal-card answer-modal-card">
       <div id="answer-modal-icon" class="modal-icon">🎉</div>

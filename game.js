@@ -266,18 +266,289 @@ function openTeamModal() {
 }
 
 // ==========================================
-// 【主畫面模式切換（一般版 / 惡魔版）】
+// 【主畫面模式切換與單關卡輪播選單（天使版 / 惡魔版）】
 // ==========================================
 let currentGameMode = "normal";
+let currentStageIndex = 0;
+let carouselExitTimer = null;
+
+// 八張獨立透明 PNG 標題圖設定（天使版 4 張、惡魔版 4 張，完全不共用）
+const stageCarouselConfig = {
+  normal: [
+    {
+      stageNum: 1,
+      name: "冷知識大考驗",
+      desc: "趣味動物與自然科學四選一冷知識，答題後立即揭曉科學原理講解。",
+      meta: "45 題 · 四選一",
+      logoSrc: "images/title-angel-1.png"
+    },
+    {
+      stageNum: 2,
+      name: "極限記憶翻牌",
+      desc: "動物、水果與綜合三回合記憶配對挑戰，開局亮牌預覽並支援偷看與洗牌。",
+      meta: "3 回合 · 配對挑戰",
+      logoSrc: "images/title-angel-2.png"
+    },
+    {
+      stageNum: 3,
+      name: "瘋狂看圖猜謎",
+      desc: "涵蓋日常語詞諧音、成語諧音與 5.0x 動物食物微距特寫，四大主題自由切換。",
+      meta: "45 題 · 四大主題",
+      logoSrc: "images/title-angel-3.png"
+    },
+    {
+      stageNum: 4,
+      name: "觀察記憶王",
+      desc: "每張圖片限時觀察 10 秒後拉下布幕，憑記憶連續回答畫面中的所有細節題。",
+      meta: "15 張圖 · 共 32 題",
+      logoSrc: "images/title-angel-4.png"
+    }
+  ],
+  devil: [
+    {
+      stageNum: 1,
+      name: "成語大挑戰",
+      desc: "根據螢幕上的 Emoji 組合在小白板手寫四字成語，支援單字提示與詳解。",
+      meta: "30 題 · 小白板手寫",
+      logoSrc: "images/title-devil-1.png"
+    },
+    {
+      stageNum: 2,
+      name: "超硬核極限記憶翻牌",
+      desc: "三回合蓋牌後全面隨機換位洗牌，回合越高換位越快、偷看次數逐回遞減。",
+      meta: "3 回合 · 換位洗牌",
+      logoSrc: "images/title-devil-2.png"
+    },
+    {
+      stageNum: 3,
+      name: "詞諧音大挑戰",
+      desc: "看諧音圖在小白板手寫二字日常語詞，支援注音音首提示與完整諧音解析。",
+      meta: "15 題 · 小白板手寫",
+      logoSrc: "images/title-devil-3.png"
+    },
+    {
+      stageNum: 4,
+      name: "冷知識終極大挑戰",
+      desc: "國小進階無選項手寫冷知識，提供兩階段提示與原理小教室深度解析。",
+      meta: "20 題 · 進階手寫",
+      logoSrc: "images/title-devil-4.png"
+    }
+  ]
+};
+
+function getCurrentModeStages() {
+  return stageCarouselConfig[currentGameMode] || stageCarouselConfig.normal;
+}
+
+function buildCarouselSlideElement(item) {
+  const slide = document.createElement("div");
+  slide.className = "carousel-slide";
+
+  const img = document.createElement("img");
+  img.className = "stage-logo-img";
+  img.src = item.logoSrc;
+  img.alt = item.name;
+  img.draggable = false;
+  img.referrerPolicy = "no-referrer";
+
+  // 僅在透明 PNG 尚未放入 images/ 時顯示待補圖提示，載入成功時完全隱藏且不疊加重複標題字
+  const pending = document.createElement("div");
+  pending.className = "stage-logo-pending hidden";
+  pending.innerHTML = `
+    <span class="pending-stage-code">STAGE 0${item.stageNum}</span>
+    <span class="pending-file-hint">待置入透明標題圖：${item.logoSrc}</span>
+  `;
+
+  img.onload = () => {
+    img.classList.remove("hidden");
+    pending.classList.add("hidden");
+  };
+  img.onerror = () => {
+    img.classList.add("hidden");
+    pending.classList.remove("hidden");
+  };
+
+  slide.appendChild(img);
+  slide.appendChild(pending);
+  return slide;
+}
+
+function renderStageCarousel(direction = 0) {
+  const stages = getCurrentModeStages();
+  if (currentStageIndex < 0) currentStageIndex = 0;
+  if (currentStageIndex >= stages.length) currentStageIndex = stages.length - 1;
+
+  const item = stages[currentStageIndex];
+  const logoStage = document.getElementById("carousel-logo-stage");
+  const prevBtn = document.getElementById("carousel-prev-btn");
+  const nextBtn = document.getElementById("carousel-next-btn");
+  const nameEl = document.getElementById("carousel-stage-name");
+  const descEl = document.getElementById("carousel-stage-desc");
+  const metaEl = document.getElementById("carousel-stage-meta");
+  const infoPanel = document.getElementById("carousel-info-panel");
+  const progressText = document.getElementById("carousel-progress-text");
+  const dotsWrap = document.getElementById("carousel-dots");
+
+  // 嚴格邊界控制：第一關完全不顯示左箭頭，第四關完全不顯示右箭頭，禁止循環
+  const isFirst = currentStageIndex === 0;
+  const isLast = currentStageIndex === stages.length - 1;
+  if (prevBtn) {
+    prevBtn.classList.toggle("is-hidden", isFirst);
+    prevBtn.disabled = isFirst;
+    prevBtn.setAttribute("aria-hidden", String(isFirst));
+    prevBtn.tabIndex = isFirst ? -1 : 0;
+  }
+  if (nextBtn) {
+    nextBtn.classList.toggle("is-hidden", isLast);
+    nextBtn.disabled = isLast;
+    nextBtn.setAttribute("aria-hidden", String(isLast));
+    nextBtn.tabIndex = isLast ? -1 : 0;
+  }
+
+  // 更新中央透明 PNG 標題圖與方向性綜藝轉場（不阻礙連續快速點擊）
+  if (logoStage) {
+    if (carouselExitTimer) {
+      clearTimeout(carouselExitTimer);
+      carouselExitTimer = null;
+    }
+    logoStage.querySelectorAll(".carousel-slide.is-exiting").forEach(el => el.remove());
+
+    const oldSlide = logoStage.querySelector(".carousel-slide");
+    const newSlide = buildCarouselSlideElement(item);
+
+    if (direction !== 0 && oldSlide) {
+      const exitClass = direction > 0 ? "exit-to-left" : "exit-to-right";
+      const enterClass = direction > 0 ? "enter-from-right" : "enter-from-left";
+      oldSlide.classList.add("is-exiting", exitClass);
+      newSlide.classList.add(enterClass);
+      logoStage.appendChild(newSlide);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          newSlide.classList.remove(enterClass);
+        });
+      });
+
+      carouselExitTimer = setTimeout(() => {
+        oldSlide.remove();
+        carouselExitTimer = null;
+      }, 260);
+    } else {
+      logoStage.innerHTML = "";
+      newSlide.classList.add("enter-mode-switch");
+      logoStage.appendChild(newSlide);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          newSlide.classList.remove("enter-mode-switch");
+        });
+      });
+    }
+  }
+
+  // 更新下方關卡資訊（名稱、簡介、題數／回合）
+  if (nameEl) nameEl.textContent = item.name;
+  if (descEl) descEl.textContent = item.desc;
+  if (metaEl) metaEl.textContent = item.meta;
+
+  if (infoPanel) {
+    infoPanel.classList.remove("info-swap-anim");
+    void infoPanel.offsetWidth;
+    infoPanel.classList.add("info-swap-anim");
+  }
+
+  // 更新進度數字（01 / 04）與 4 顆進度指示點
+  if (progressText) {
+    progressText.textContent = `${String(currentStageIndex + 1).padStart(2, "0")} / ${String(stages.length).padStart(2, "0")}`;
+  }
+  if (dotsWrap) {
+    Array.from(dotsWrap.querySelectorAll(".carousel-dot")).forEach((dot, idx) => {
+      const active = idx === currentStageIndex;
+      dot.classList.toggle("active", active);
+      dot.setAttribute("aria-selected", String(active));
+    });
+  }
+}
+
+function stepStageCarousel(delta) {
+  const stages = getCurrentModeStages();
+  const nextIndex = currentStageIndex + delta;
+  if (nextIndex < 0 || nextIndex >= stages.length) return;
+  playClick();
+  currentStageIndex = nextIndex;
+  renderStageCarousel(delta > 0 ? 1 : -1);
+}
+
+function selectStageCarousel(targetIdx) {
+  const stages = getCurrentModeStages();
+  if (targetIdx < 0 || targetIdx >= stages.length || targetIdx === currentStageIndex) return;
+  const dir = targetIdx > currentStageIndex ? 1 : -1;
+  playClick();
+  currentStageIndex = targetIdx;
+  renderStageCarousel(dir);
+}
+
+function launchSelectedCarouselStage() {
+  const stages = getCurrentModeStages();
+  const item = stages[currentStageIndex];
+  if (!item) return;
+  startStage(item.stageNum);
+}
+
+function initCarouselInteractions() {
+  renderStageCarousel(0);
+
+  // 支援平板滑動手勢切換（僅作用於首頁中央標題區，不循環）
+  const logoStage = document.getElementById("carousel-logo-stage");
+  if (logoStage) {
+    let touchStartX = null;
+    let touchStartY = null;
+    logoStage.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    logoStage.addEventListener("touchend", (e) => {
+      if (touchStartX === null || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      touchStartX = null;
+      touchStartY = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        stepStageCarousel(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  }
+
+  // 支援鍵盤左右方向鍵（僅在主選單且無彈窗開啟時）
+  window.addEventListener("keydown", (e) => {
+    const menuActive = document.getElementById("screen-menu")?.classList.contains("active");
+    if (!menuActive) return;
+    const anyModalOpen = Array.from(document.querySelectorAll(".modal-backdrop"))
+      .some(m => !m.classList.contains("hidden"));
+    if (anyModalOpen) return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      stepStageCarousel(-1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      stepStageCarousel(1);
+    }
+  });
+}
+
+window.addEventListener("DOMContentLoaded", initCarouselInteractions);
 
 function setGameMode(mode) {
   if (mode !== "normal" && mode !== "devil") return;
+  const isModeChanged = mode !== currentGameMode;
   stopDevilAmbience();
   currentGameMode = mode;
+  // 切換模式時一律回到第一關，不保留前一個模式的關卡索引
+  currentStageIndex = 0;
   bgmStep = 0;
   playClick();
   const isDevil = mode === "devil";
-  if (isDevil) cinematic("intro", 0.52);
+  if (isDevil && isModeChanged) cinematic("intro", 0.52);
 
   document.body.classList.toggle("devil-active", isDevil);
   document.getElementById("top-mode-badge")?.classList.toggle("hidden", !isDevil);
@@ -289,19 +560,7 @@ function setGameMode(mode) {
   btnNormal?.setAttribute("aria-selected", String(!isDevil));
   btnDevil?.setAttribute("aria-selected", String(isDevil));
 
-  document.getElementById("menu-grid-normal")?.classList.toggle("hidden", isDevil);
-  document.getElementById("menu-grid-devil")?.classList.toggle("hidden", !isDevil);
-
-  const titleEl = document.getElementById("menu-title");
-  const subEl = document.getElementById("menu-subtitle");
-  if (titleEl) {
-    titleEl.textContent = isDevil ? "😈 惡魔版挑戰關卡" : "選擇挑戰關卡";
-  }
-  if (subEl) {
-    subEl.textContent = isDevil
-      ? "無選項手寫與隨機洗牌記憶，準備好迎接地獄挑戰了嗎？"
-      : "四大主題關卡，考驗你的知識、記憶力與觀察力！";
-  }
+  renderStageCarousel(0);
   syncScoreboardOffset();
 }
 
@@ -548,11 +807,88 @@ function goHome() {
   showScreen("screen-menu");
 }
 
+function renderResultPodium() {
+  const podiumEl = document.getElementById("result-podium");
+  if (!podiumEl) return;
+  if (teamCount <= 0 || !Array.isArray(teamScores) || teamScores.length === 0) {
+    podiumEl.classList.add("hidden");
+    podiumEl.innerHTML = "";
+    return;
+  }
+
+  const ranked = teamScores
+    .slice(0, teamCount)
+    .map((score, idx) => ({ idx, name: `第${chineseNumbers[idx]}組`, score }))
+    .sort((a, b) => b.score - a.score || a.idx - b.idx);
+
+  const topScore = ranked[0].score;
+  const leaders = ranked.filter(item => item.score === topScore);
+  const bannerLabel = topScore === 0
+    ? "CURRENT STANDINGS"
+    : (leaders.length > 1 ? "CO-CHAMPIONS 並列冠軍" : "CHAMPION 冠軍隊伍");
+
+  podiumEl.innerHTML = "";
+
+  const banner = document.createElement("div");
+  banner.className = "champion-banner";
+  const bannerLeft = document.createElement("div");
+  const labelEl = document.createElement("span");
+  labelEl.className = "champion-label";
+  labelEl.textContent = bannerLabel;
+  const namesEl = document.createElement("div");
+  namesEl.className = "champion-names";
+  namesEl.textContent = (topScore > 0 ? "👑 " : "🏅 ") + leaders.map(l => l.name).join("、");
+  bannerLeft.appendChild(labelEl);
+  bannerLeft.appendChild(namesEl);
+
+  const scoreEl = document.createElement("div");
+  scoreEl.className = "champion-score";
+  scoreEl.textContent = `${topScore} 分`;
+  banner.appendChild(bannerLeft);
+  banner.appendChild(scoreEl);
+  podiumEl.appendChild(banner);
+
+  const grid = document.createElement("div");
+  grid.className = "podium-grid";
+  let lastScore = null;
+  let currentRank = 0;
+
+  ranked.forEach((entry, i) => {
+    if (entry.score !== lastScore) {
+      currentRank = i + 1;
+      lastScore = entry.score;
+    }
+    const row = document.createElement("div");
+    row.className = `podium-item${currentRank === 1 && topScore > 0 ? " is-first" : ""}`;
+    const theme = teamThemeColors[entry.idx % teamThemeColors.length];
+    if (theme) row.style.borderColor = theme.border;
+
+    const left = document.createElement("span");
+    const rankSpan = document.createElement("span");
+    rankSpan.className = "podium-rank";
+    rankSpan.textContent = `#${currentRank} `;
+    left.appendChild(rankSpan);
+    left.appendChild(document.createTextNode(entry.name));
+
+    const right = document.createElement("span");
+    right.className = "podium-score";
+    right.textContent = `${entry.score} 分`;
+
+    row.appendChild(left);
+    row.appendChild(right);
+    grid.appendChild(row);
+  });
+
+  podiumEl.appendChild(grid);
+  podiumEl.classList.remove("hidden");
+}
+
 function showResultModal(title, desc, options = {}) {
   playWin();
   resultModalContext = options.context || "normal-s2";
   document.getElementById("result-title").textContent = title;
   document.getElementById("result-desc").textContent = desc;
+  renderResultPodium();
 
   const replayBtn = document.getElementById("btn-modal-replay");
   const nextRoundBtn = document.getElementById("btn-modal-next-round");
