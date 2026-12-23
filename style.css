@@ -1609,39 +1609,38 @@ body.devil-active .round-tab.active {
   pointer-events: none;
 }
 
-/* 惡魔版第二關專屬：介面整理、大型倒數碼表與右下角統一操作按鈕列
-   （嚴格限定 #screen-stage2.devil-s2-mode，完全不影響天使版第二關） */
-#screen-stage2.devil-s2-mode {
+/* 第二關（天使版／惡魔版統一）：介面整理、大型倒數碼表、第 3 回合卡片縮放與右下角統一操作按鈕列 */
+#screen-stage2.s2-unified-ui {
   padding-bottom: 78px;
 }
 
-#screen-stage2.devil-s2-mode #s2-difficulty-pill,
-#screen-stage2.devil-s2-mode #s2-status,
-#screen-stage2.devil-s2-mode .stage2-tools {
+#screen-stage2.s2-unified-ui #s2-difficulty-pill,
+#screen-stage2.s2-unified-ui #s2-status,
+#screen-stage2.s2-unified-ui .stage2-tools {
   display: none !important;
 }
 
-#screen-stage2.devil-s2-mode .stage-header {
+#screen-stage2.s2-unified-ui .stage-header {
   align-items: center;
   gap: 12px;
   margin-bottom: 10px;
 }
 
-#screen-stage2.devil-s2-mode .round-tabs {
+#screen-stage2.s2-unified-ui .round-tabs {
   margin-bottom: 12px;
 }
 
 /* 第 3 回合（6 對 / 12 張，3 列 × 4 欄）：依螢幕高度自動縮放，確保三列完整顯示不超出畫面、不與右下角按鈕重疊 */
-#screen-stage2.devil-s2-mode #memory-board.grid-6pairs {
+#screen-stage2.s2-unified-ui #memory-board.grid-6pairs {
   gap: 12px;
   max-width: clamp(420px, calc((100vh - 285px) * 1.333), 720px);
 }
 
-#screen-stage2.devil-s2-mode #memory-board.grid-6pairs .card-back {
+#screen-stage2.s2-unified-ui #memory-board.grid-6pairs .card-back {
   font-size: clamp(2rem, 3.8vh, 2.7rem) !important;
 }
 
-#screen-stage2.devil-s2-mode #memory-board.grid-6pairs .card-front span {
+#screen-stage2.s2-unified-ui #memory-board.grid-6pairs .card-front span {
   font-size: clamp(2.8rem, 5.8vh, 3.8rem) !important;
 }
 
@@ -1659,7 +1658,23 @@ body.devil-active .round-tab.active {
   transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease, transform 0.2s ease;
 }
 
-.d2-stopwatch.is-urgent {
+/* 天使版倒數碼表配色（沿用相同結構、字級與動畫節奏，融入藍紫金舞台主題） */
+#screen-stage2.angel-s2-mode .d2-stopwatch {
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.95) 0%, rgba(49, 46, 129, 0.96) 100%);
+  border-color: rgba(253, 224, 71, 0.85);
+  box-shadow:
+    0 10px 26px rgba(15, 23, 42, 0.45),
+    0 0 20px rgba(56, 189, 248, 0.32);
+}
+
+#screen-stage2.angel-s2-mode .d2-stopwatch.is-ready {
+  background: linear-gradient(135deg, rgba(22, 101, 52, 0.92) 0%, rgba(29, 78, 216, 0.94) 100%);
+  border-color: rgba(134, 239, 172, 0.72);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.38);
+}
+
+.d2-stopwatch.is-urgent,
+#screen-stage2.angel-s2-mode .d2-stopwatch.is-urgent {
   background: linear-gradient(135deg, rgba(153, 27, 27, 0.95) 0%, rgba(88, 12, 24, 0.96) 100%);
   border-color: #fca5a5;
   box-shadow:
@@ -1734,7 +1749,7 @@ body.devil-active .round-tab.active {
   color: #fde68a;
 }
 
-/* 惡魔版第二關右下角固定操作按鈕列 */
+/* 第二關右下角固定操作按鈕列（天使版／惡魔版統一配置） */
 .d2-action-dock {
   position: fixed;
   right: 24px;
@@ -1750,6 +1765,12 @@ body.devil-active .round-tab.active {
   -webkit-backdrop-filter: blur(12px);
   border: 1.5px solid rgba(250, 204, 21, 0.48);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+}
+
+#screen-stage2.angel-s2-mode .d2-action-dock {
+  background: rgba(23, 37, 84, 0.9);
+  border-color: rgba(147, 197, 253, 0.58);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.5);
 }
 
 .d2-action-btn {
@@ -1779,6 +1800,16 @@ body.devil-active .round-tab.active {
   background: linear-gradient(135deg, #d97706 0%, #b45309 60%, #7c2d12 100%);
 }
 
+#screen-stage2.angel-s2-mode .d2-peek-btn {
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  border-color: rgba(254, 240, 138, 0.85);
+}
+
+#screen-stage2.angel-s2-mode .d2-shuffle-btn {
+  background: linear-gradient(135deg, #2563eb 0%, #6366f1 55%, #7c3aed 100%);
+  border-color: rgba(191, 219, 254, 0.85);
+}
+
 .d2-action-btn:hover:not(:disabled) {
   transform: translateY(-2px);
   filter: brightness(1.12);
@@ -1789,7 +1820,8 @@ body.devil-active .round-tab.active {
   transform: translateY(0) scale(0.97);
 }
 
-.d2-action-btn:disabled {
+.d2-action-btn:disabled,
+#screen-stage2.angel-s2-mode .d2-action-btn:disabled {
   background: rgba(51, 65, 85, 0.72);
   border-color: rgba(148, 163, 184, 0.34);
   color: rgba(203, 213, 225, 0.55);

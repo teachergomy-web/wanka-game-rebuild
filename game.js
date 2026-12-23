@@ -571,28 +571,28 @@ const stageCarouselConfig = {
       name: "冷知識大考驗",
       desc: "趣味動物與自然科學四選一冷知識，答題後立即揭曉科學原理講解。",
       meta: "25 題 · 四選一",
-      logoSrc: "images/title-angel-1.png"
+      logoSrc: "images/title-angel-1.png?v=3"
     },
     {
       stageNum: 2,
       name: "極限記憶翻牌",
       desc: "動物、水果與綜合三回合記憶配對挑戰，開局亮牌預覽並支援偷看與洗牌。",
       meta: "3 回合 · 配對挑戰",
-      logoSrc: "images/title-angel-2.png?v=2"
+      logoSrc: "images/title-angel-2.png?v=3"
     },
     {
       stageNum: 3,
       name: "瘋狂看圖猜謎",
       desc: "涵蓋日常語詞諧音、成語諧音與 15 倍→8 倍動物食物微距特寫，四大主題自由切換。",
       meta: "45 題 · 四大主題",
-      logoSrc: "images/title-angel-3.png?v=2"
+      logoSrc: "images/title-angel-3.png?v=3"
     },
     {
       stageNum: 4,
       name: "觀察記憶王",
       desc: "每張圖片限時觀察 10 秒後拉下布幕，憑記憶連續回答畫面中的所有細節題。",
       meta: "15 張圖 · 共 32 題",
-      logoSrc: "images/title-angel-4.png?v=2"
+      logoSrc: "images/title-angel-4.png?v=3"
     }
   ],
   devil: [
@@ -601,28 +601,28 @@ const stageCarouselConfig = {
       name: "成語大挑戰",
       desc: "根據螢幕上的 Emoji 組合在小白板手寫四字成語，支援單字提示與詳解。",
       meta: "30 題 · 小白板手寫",
-      logoSrc: "images/title-devil-1.png?v=2"
+      logoSrc: "images/title-devil-1.png?v=3"
     },
     {
       stageNum: 2,
       name: "超硬核極限記憶翻牌",
       desc: "三回合蓋牌後全面隨機換位洗牌，回合越高換位越快、偷看次數逐回遞減。",
       meta: "3 回合 · 換位洗牌",
-      logoSrc: "images/title-devil-2.png?v=2"
+      logoSrc: "images/title-devil-2.png?v=3"
     },
     {
       stageNum: 3,
       name: "詞諧音大挑戰",
       desc: "看諧音圖在小白板手寫二字日常語詞，支援注音音首提示與完整諧音解析。",
       meta: "15 題 · 小白板手寫",
-      logoSrc: "images/title-devil-3.png?v=2"
+      logoSrc: "images/title-devil-3.png?v=3"
     },
     {
       stageNum: 4,
       name: "冷知識終極大挑戰",
       desc: "國小進階無選項手寫冷知識，提供兩階段提示與原理小教室深度解析。",
       meta: "20 題 · 進階手寫",
-      logoSrc: "images/title-devil-4.png?v=2"
+      logoSrc: "images/title-devil-4.png?v=3"
     }
   ]
 };
@@ -1494,9 +1494,7 @@ function updateDevilStopwatch({ label, value, unit = "秒", state = "" }) {
   const unitEl = document.getElementById("d2-stopwatch-unit");
   if (!box) return;
 
-  box.classList.toggle("hidden", !s2IsDevil);
-  if (!s2IsDevil) return;
-
+  box.classList.remove("hidden");
   box.classList.toggle("is-urgent", state === "urgent");
   box.classList.toggle("is-swapping", state === "swapping");
   box.classList.toggle("is-ready", state === "ready");
@@ -1514,14 +1512,14 @@ function syncDevilStage2Controls() {
   const dockEl = document.getElementById("d2-action-dock");
   const stopwatchEl = document.getElementById("d2-stopwatch");
 
+  screenEl?.classList.add("s2-unified-ui");
   screenEl?.classList.toggle("devil-s2-mode", s2IsDevil);
-  dockEl?.classList.toggle("hidden", !s2IsDevil);
-  stopwatchEl?.classList.toggle("hidden", !s2IsDevil);
+  screenEl?.classList.toggle("angel-s2-mode", !s2IsDevil);
+  dockEl?.classList.remove("hidden");
+  stopwatchEl?.classList.remove("hidden");
 
   const peekSpan = document.getElementById("peek-count");
   if (peekSpan) peekSpan.textContent = String(s2PeekLeft);
-
-  if (!s2IsDevil) return;
 
   const peekCountEl = document.getElementById("d2-peek-count");
   const btnPeek = document.getElementById("btn-d2-peek");
@@ -1644,25 +1642,17 @@ function setupMemoryRound() {
   syncDevilStage2Controls();
 
   let previewSec = cfg.preview;
-  const statusEl = document.getElementById("s2-status");
 
-  if (s2IsDevil) {
-    updateDevilStopwatch({
-      label: "記憶預覽倒數",
-      value: previewSec,
-      unit: "秒",
-      state: previewSec <= 3 ? "urgent" : ""
-    });
-  } else {
-    statusEl.className = "pill warning";
-    statusEl.textContent = `👀 記憶預覽：${previewSec} 秒`;
-  }
+  updateDevilStopwatch({
+    label: "記憶預覽倒數",
+    value: previewSec,
+    unit: "秒",
+    state: previewSec <= 3 ? "urgent" : ""
+  });
 
   waitForImages(board, () => {
     if (roundGen !== timerGeneration) return;
-    if (s2IsDevil) {
-      playDevilStage2Tick(previewSec);
-    }
+    playDevilStage2Tick(previewSec);
     const previewTimer = setInterval(() => {
       if (roundGen !== timerGeneration) {
         clearInterval(previewTimer);
@@ -1670,18 +1660,13 @@ function setupMemoryRound() {
       }
       previewSec--;
       if (previewSec > 0) {
-        if (s2IsDevil) {
-          updateDevilStopwatch({
-            label: "記憶預覽倒數",
-            value: previewSec,
-            unit: "秒",
-            state: previewSec <= 3 ? "urgent" : ""
-          });
-          playDevilStage2Tick(previewSec);
-        } else {
-          statusEl.textContent = `👀 記憶預覽：${previewSec} 秒`;
-          if (previewSec <= 3) playUrgentTick(previewSec === 1);
-        }
+        updateDevilStopwatch({
+          label: "記憶預覽倒數",
+          value: previewSec,
+          unit: "秒",
+          state: previewSec <= 3 ? "urgent" : ""
+        });
+        playDevilStage2Tick(previewSec);
       } else {
         clearInterval(previewTimer);
         playFlip();
@@ -1703,14 +1688,12 @@ function setupMemoryRound() {
         } else {
           s2BoardLocked = false;
           btnPeek.disabled = s2PeekLeft <= 0;
-          if (s2IsDevil) {
-            updateDevilStopwatch({
-              label: "開始翻牌",
-              value: 0,
-              unit: "秒",
-              state: "ready"
-            });
-          }
+          updateDevilStopwatch({
+            label: "開始翻牌",
+            value: 0,
+            unit: "秒",
+            state: "ready"
+          });
           updateStage2StatusDisplay();
         }
       }
@@ -1942,23 +1925,17 @@ function onCardClick(card) {
 
       if (matchedPairs === cfg.pairs) {
         document.getElementById("btn-peek").disabled = true;
-        if (s2IsDevil) {
-          s2BoardLocked = true;
-          syncDevilStage2Controls();
-          updateDevilStopwatch({
-            label: "回合完成",
-            value: "✓",
-            unit: "",
-            state: "ready"
-          });
-        } else {
+        s2BoardLocked = true;
+        syncDevilStage2Controls();
+        updateDevilStopwatch({
+          label: "回合完成",
+          value: "✓",
+          unit: "",
+          state: "ready"
+        });
+        if (!s2IsDevil) {
           const board = document.getElementById("memory-board");
           if (board) board.classList.add("round-clear");
-          const statusEl = document.getElementById("s2-status");
-          if (statusEl) {
-            statusEl.className = "pill celebrate";
-            statusEl.textContent = `🎉 ${cfg.name} 全數配對完成！`;
-          }
         }
         const t = setTimeout(() => {
           showResultModal(
@@ -2014,19 +1991,13 @@ function triggerPeek() {
   });
 
   let peekSec = 3;
-  const statusEl = document.getElementById("s2-status");
-  if (s2IsDevil) {
-    updateDevilStopwatch({
-      label: "偷看倒數",
-      value: peekSec,
-      unit: "秒",
-      state: "urgent"
-    });
-    playDevilStage2Tick(peekSec);
-  } else {
-    statusEl.className = "pill warning";
-    statusEl.textContent = `👁️ 偷看時間：${peekSec} 秒`;
-  }
+  updateDevilStopwatch({
+    label: "偷看倒數",
+    value: peekSec,
+    unit: "秒",
+    state: "urgent"
+  });
+  playDevilStage2Tick(peekSec);
 
   const peekGen = timerGeneration;
   const peekTimer = setInterval(() => {
@@ -2036,32 +2007,25 @@ function triggerPeek() {
     }
     peekSec--;
     if (peekSec > 0) {
-      if (s2IsDevil) {
-        updateDevilStopwatch({
-          label: "偷看倒數",
-          value: peekSec,
-          unit: "秒",
-          state: "urgent"
-        });
-        playDevilStage2Tick(peekSec);
-      } else {
-        statusEl.textContent = `👁️ 偷看時間：${peekSec} 秒`;
-        playUrgentTick(false);
-      }
+      updateDevilStopwatch({
+        label: "偷看倒數",
+        value: peekSec,
+        unit: "秒",
+        state: "urgent"
+      });
+      playDevilStage2Tick(peekSec);
     } else {
       clearInterval(peekTimer);
       playFlip();
       unmatched.forEach(c => c.classList.remove("flipped", "peeking"));
       s2BoardLocked = false;
       btnPeek.disabled = s2PeekLeft <= 0;
-      if (s2IsDevil) {
-        updateDevilStopwatch({
-          label: "開始翻牌",
-          value: 0,
-          unit: "秒",
-          state: "ready"
-        });
-      }
+      updateDevilStopwatch({
+        label: "開始翻牌",
+        value: 0,
+        unit: "秒",
+        state: "ready"
+      });
       updateStage2StatusDisplay();
     }
   }, 1000);
